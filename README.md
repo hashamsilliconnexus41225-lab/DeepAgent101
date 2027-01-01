@@ -11,7 +11,7 @@
 
 <img src="docs/ui-screenshot.jpg" alt="Live trace UI" width="860">
 
-<sub>The live trace UI after teaching "Q-learning vs SARSA": timeline on the left, plan / files / rendered lesson on the right.</sub>
+<sub>The live trace UI mid-run on "Exploration vs exploitation": timeline on the left; plan, files and the typeset lesson on the right.</sub>
 
 </div>
 
@@ -49,6 +49,8 @@ flowchart TD
 ```
 
 ## 🖥️ The live UI at a glance
+
+A **landing page** introduces the four pillars, then the **trace view** shows the run: a live activity line, counters, a Stop button, a collapsible timeline, and a viewer that typesets the lesson's math with KaTeX (copy / download buttons included).
 
 ```mermaid
 flowchart LR

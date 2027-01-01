@@ -1,163 +1,254 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RL Tutor – Deep Agent Trace</title>
+<title>RL Tutor · Watch a Deep Agent Think</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <style>
-  :root{--bg:#0b0e14;--panel:#121722;--panel2:#171d2b;--line:#252c3d;--fg:#e7eaf2;--mut:#8791a8;
-        --blue:#6aa9ff;--green:#4cd6a0;--amber:#f5b94d;--purple:#b592ff;--red:#ff7a7a;--r:12px}
-  *{box-sizing:border-box} html,body{height:100%}
-  body{margin:0;background:radial-gradient(1200px 500px at 20% -10%,#16203a 0,transparent 60%),var(--bg);color:var(--fg);
-       font:14px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;display:flex;flex-direction:column}
-  header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:rgba(11,14,20,.8);backdrop-filter:blur(8px)}
-  .brand{font-weight:700;letter-spacing:.02em;white-space:nowrap} .brand span{color:var(--blue)}
+  :root{--bg:#070912;--panel:#0f1322;--panel2:#141a2e;--line:#222a44;--fg:#eceffc;--mut:#8a94b8;
+        --ind:#8b8cff;--teal:#2dd4bf;--amber:#fbbf24;--rose:#fb7185;--vio:#c084fc;--r:14px;
+        --grad:linear-gradient(135deg,#8b8cff,#c084fc 55%,#2dd4bf)}
+  *{box-sizing:border-box} html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--fg);font:14px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+  button{font:inherit;cursor:pointer}
+  .view{position:absolute;inset:0;display:none;flex-direction:column} .view.on{display:flex}
+  .gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* ---------- landing ---------- */
+  #landing{overflow:auto;background:
+      radial-gradient(900px 500px at 15% -5%,#2a2470aa,transparent 60%),
+      radial-gradient(800px 500px at 90% 10%,#0f5f6a88,transparent 60%),
+      radial-gradient(700px 600px at 50% 110%,#5b1f7a66,transparent 60%),var(--bg)}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px}
+  .logo{font-weight:800;font-size:17px;letter-spacing:.01em}
+  .nav a{color:var(--mut);text-decoration:none;margin-left:22px;font-size:13px} .nav a:hover{color:var(--fg)}
+  .hero{text-align:center;padding:64px 24px 36px;max-width:920px;margin:0 auto}
+  .tag{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:#ffffff08;padding:6px 14px;border-radius:99px;color:var(--mut);font-size:12px}
+  .tag i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+  h1{font-size:clamp(34px,6vw,62px);line-height:1.08;margin:22px 0 16px;letter-spacing:-.02em}
+  .hero p{color:var(--mut);font-size:17px;max-width:640px;margin:0 auto 28px}
+  .cta{display:inline-flex;gap:10px;align-items:center;border:0;background:var(--grad);color:#0a0b1c;font-weight:800;padding:14px 28px;border-radius:12px;font-size:15px;box-shadow:0 10px 40px #8b8cff55;transition:.2s}
+  .cta:hover{transform:translateY(-2px);box-shadow:0 14px 50px #c084fc66}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--fg);padding:13px 22px;border-radius:12px;margin-left:10px;font-weight:600}
+  .ghost:hover{border-color:var(--ind)}
+  .topics{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px}
+  .chip{border:1px solid var(--line);background:#ffffff06;color:var(--fg);padding:7px 14px;border-radius:99px;font-size:13px;transition:.15s}
+  .chip:hover{border-color:var(--teal);color:var(--teal)}
+  .section{max-width:1040px;margin:0 auto;padding:30px 24px}
+  .section h2{text-align:center;font-size:26px;margin:0 0 6px;letter-spacing:-.01em} .section .sub{text-align:center;color:var(--mut);margin:0 0 26px}
+  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+  .feat{background:linear-gradient(180deg,#ffffff0a,#ffffff03);border:1px solid var(--line);border-radius:var(--r);padding:18px;transition:.2s}
+  .feat:hover{transform:translateY(-4px);border-color:var(--c)}
+  .feat .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--c) 18%,transparent);margin-bottom:10px}
+  .feat h3{margin:0 0 4px;font-size:15px;color:var(--c)} .feat p{margin:0;color:var(--mut);font-size:13px}
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+  .node{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:13px}
+  .node b{display:block;color:var(--c,var(--fg))} .node small{color:var(--mut)} .arrow{color:var(--mut)}
+  .preview{max-width:1040px;margin:10px auto 0;padding:0 24px 60px}
+  .shot{border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px #0009,0 0 0 1px #ffffff08;background:var(--panel)}
+  .shot .bar{display:flex;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line)} .shot .bar i{width:11px;height:11px;border-radius:50%;background:#2a3250}
+  .shot img{display:block;width:100%}
+  footer{text-align:center;color:var(--mut);font-size:12px;padding:0 0 36px}
+
+  /* ---------- app ---------- */
+  header{display:flex;align-items:center;gap:14px;padding:11px 20px;border-bottom:1px solid var(--line);background:#070912cc;backdrop-filter:blur(10px)}
+  .brand{font-weight:800;white-space:nowrap;cursor:pointer} .model{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:3px 10px;white-space:nowrap}
   .search{flex:1;display:flex;gap:8px}
-  input{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--fg);padding:9px 12px;border-radius:10px;font:inherit;outline:none}
-  input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #6aa9ff22}
-  button{background:linear-gradient(180deg,#7bb5ff,#5b98f0);border:0;color:#06172e;font-weight:700;padding:9px 18px;border-radius:10px;cursor:pointer;font:inherit;font-weight:700}
-  button:disabled{opacity:.5;cursor:wait}
-  .pill{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--mut);white-space:nowrap}
+  input[type=text]{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--fg);padding:9px 13px;border-radius:11px;font:inherit;outline:none}
+  input[type=text]:focus{border-color:var(--ind);box-shadow:0 0 0 3px #8b8cff25}
+  .btn{background:var(--grad);border:0;color:#0a0b1c;font-weight:800;padding:9px 18px;border-radius:11px} .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.stop{background:transparent;border:1px solid var(--rose);color:var(--rose);display:none} .btn.stop.on{display:block}
+  .pill{display:flex;align-items:center;gap:8px;padding:6px 13px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--mut);white-space:nowrap}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)} .pill.run .dot{background:var(--amber);animation:pulse 1s infinite}
-  .pill.done .dot{background:var(--green)} .pill.err .dot{background:var(--red)}
-  @keyframes pulse{50%{opacity:.25}}
-  .stats{display:flex;gap:10px;padding:10px 20px 0}
-  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 14px;font-size:12px;color:var(--mut)}
-  .stat b{display:block;font-size:18px;color:var(--fg);line-height:1.2}
-  main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:14px 20px 20px}
+  .pill.done .dot{background:var(--teal)} .pill.err .dot{background:var(--rose)} @keyframes pulse{50%{opacity:.2}}
+  .stats{display:flex;gap:10px;padding:12px 20px 0;flex-wrap:wrap}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:11px;color:var(--mut);min-width:92px}
+  .stat b{display:block;font-size:19px;color:var(--fg);line-height:1.2}
+  .activity{margin:12px 20px 0;padding:8px 14px;border-radius:11px;border:1px solid var(--line);background:linear-gradient(90deg,#8b8cff14,transparent);color:var(--mut);font-size:13px;display:flex;gap:10px;align-items:center;min-height:38px}
+  .activity.run{color:var(--fg);border-color:#8b8cff55} .spinner{width:14px;height:14px;border:2px solid #ffffff25;border-top-color:var(--ind);border-radius:50%;animation:sp .8s linear infinite;display:none}
+  .activity.run .spinner{display:block} @keyframes sp{to{transform:rotate(360deg)}}
+  main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:12px 20px 20px}
   #left{display:flex;flex-direction:column;min-height:0}
-  .toolbar{display:flex;gap:14px;align-items:center;color:var(--mut);font-size:12px;margin-bottom:8px}
+  .toolbar{display:flex;gap:16px;align-items:center;color:var(--mut);font-size:12px;margin-bottom:8px}
   .toolbar label{display:flex;gap:6px;align-items:center;cursor:pointer}
-  #trace{flex:1;overflow:auto;position:relative;padding:4px 4px 40px 22px;scroll-behavior:smooth}
-  #trace:before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--line)}
-  .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;color:var(--mut)}
-  .empty h2{margin:0;color:var(--fg);font-size:22px} .empty p{margin:0;max-width:460px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
-  .chip{background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:99px;cursor:pointer;color:var(--fg);font-size:13px}
-  .chip:hover{border-color:var(--blue)}
-  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin:0 0 12px;animation:in .25s ease}
-  @keyframes in{from{opacity:0;transform:translateY(6px)}}
-  .card:before{content:"";position:absolute;left:-19px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--c,var(--blue));box-shadow:0 0 0 3px var(--bg)}
-  .card.sub{margin-left:30px;background:var(--panel2)} .card.sub:after{content:"";position:absolute;left:-30px;top:20px;width:20px;border-top:2px dashed var(--purple)}
-  .card.sub:before{left:-19px}
+  #trace{flex:1;overflow:auto;position:relative;padding:4px 6px 40px 24px;scroll-behavior:smooth}
+  #trace:before{content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:linear-gradient(var(--line),transparent)}
+  .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;color:var(--mut)}
+  .empty h2{margin:0;color:var(--fg);font-size:20px}
+  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:11px 15px;margin:0 0 12px;animation:in .3s ease}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}}
+  .card:before{content:"";position:absolute;left:-20px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--c,var(--ind));box-shadow:0 0 0 3px var(--bg),0 0 12px var(--c,var(--ind))}
+  .card.sub{margin-left:30px;background:var(--panel2);border-color:#3a2f5c} .card.sub:after{content:"";position:absolute;left:-30px;top:21px;width:20px;border-top:2px dashed var(--vio)}
   .head{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut)}
-  .badge{font-weight:700;letter-spacing:.05em;font-size:11px;padding:2px 8px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+  .badge{font-weight:800;letter-spacing:.06em;font-size:10.5px;padding:2px 9px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
   .time{margin-left:auto;font-variant-numeric:tabular-nums}
-  .title{font-weight:600;margin-top:4px}
-  .body{margin-top:6px;color:#cdd4e4;white-space:pre-wrap;word-break:break-word}
-  .body.clip{max-height:120px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent)}
-  .more{color:var(--blue);cursor:pointer;font-size:12px;margin-top:4px;display:inline-block}
-  pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Consolas,monospace;color:#c6d0e6;background:#0c101a;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-  .result{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
-  .result .head .badge{--c:var(--green)} .spin{color:var(--amber);font-size:12px;margin-top:6px}
+  .title{font-weight:650;margin-top:5px}
+  .body{margin-top:6px;color:#d2d8f0;white-space:pre-wrap;word-break:break-word}
+  .body.clip{max-height:118px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent)}
+  .more{color:var(--ind);cursor:pointer;font-size:12px;margin-top:4px;display:inline-block}
+  pre{margin:7px 0 0;white-space:pre-wrap;word-break:break-word;font:12px/1.55 ui-monospace,Consolas,monospace;color:#c9d2f0;background:#080b16;border:1px solid var(--line);border-radius:10px;padding:9px 11px;max-height:300px;overflow:auto}
+  .result{margin-top:9px;border-top:1px dashed var(--line);padding-top:7px} .spin{color:var(--amber);font-size:12px;margin-top:7px}
   aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
-  .panel h3{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);display:flex;justify-content:space-between}
-  .bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s}
-  .todo{padding:4px 0;display:flex;gap:8px;color:var(--mut)} .todo.completed{color:var(--green)} .todo.in_progress{color:var(--amber);font-weight:600}
-  .todo.completed span:last-child{text-decoration:line-through;opacity:.8}
-  .file{cursor:pointer;padding:5px 8px;border-radius:8px;color:var(--blue);display:flex;justify-content:space-between}
-  .file:hover,.file.on{background:var(--panel2)} .file small{color:var(--mut)}
-  #viewer{flex:1;min-height:180px;overflow:auto}
-  #viewer .md{font-size:13px} .md h1,.md h2,.md h3{margin:12px 0 6px;line-height:1.3} .md h1{font-size:18px}.md h2{font-size:15px}.md h3{font-size:14px}
-  .md code{background:#0c101a;padding:1px 5px;border-radius:5px;font:12px ui-monospace,Consolas,monospace}
-  .md .math{display:block;background:#0c101a;border-left:3px solid var(--purple);padding:6px 10px;border-radius:6px;font:12px ui-monospace,Consolas,monospace;margin:6px 0;overflow:auto;white-space:pre-wrap}
-  .md ul{padding-left:20px;margin:4px 0} .md hr{border:0;border-top:1px solid var(--line)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+  .panel h3{margin:0 0 9px;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+  .mini{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:2px 9px;font-size:11px;text-transform:none;letter-spacing:0} .mini:hover{color:var(--fg);border-color:var(--ind)}
+  .bar{height:7px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:9px}.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .5s}
+  .todo{padding:4px 0;display:flex;gap:9px;color:var(--mut)} .todo.completed{color:var(--teal)} .todo.in_progress{color:var(--amber);font-weight:650}
+  .todo.completed span:last-child{text-decoration:line-through;opacity:.75}
+  .file{cursor:pointer;padding:6px 9px;border-radius:9px;color:var(--ind);display:flex;justify-content:space-between} .file:hover,.file.on{background:var(--panel2)} .file small{color:var(--mut)}
+  #viewer{flex:1;min-height:220px;overflow:auto}
+  .md{font-size:13px;line-height:1.65} .md h1,.md h2,.md h3{margin:14px 0 6px;line-height:1.3} .md h1{font-size:19px}.md h2{font-size:15.5px;color:var(--ind)}.md h3{font-size:14px}
+  .md code{background:#080b16;padding:1px 6px;border-radius:6px;font:12px ui-monospace,Consolas,monospace}
+  .md .math{display:block;background:#080b16;border-left:3px solid var(--vio);padding:8px 12px;border-radius:8px;margin:8px 0;overflow-x:auto;text-align:center}
+  .md ul{padding-left:20px;margin:4px 0} .md hr{border:0;border-top:1px solid var(--line)} .md .katex{font-size:1.05em}
   .muted{color:var(--mut)}
-  @media(max-width:900px){main{grid-template-columns:1fr}}
+  @media(max-width:950px){main{grid-template-columns:1fr;overflow:auto}body{overflow:auto}}
 </style></head><body>
-<header>
-  <div class="brand">RL Tutor <span>· Deep Agent Trace</span></div>
-  <div class="search"><input id="topic" value="the Bellman equation and value iteration" placeholder="What should the tutor teach?"><button id="go" onclick="run()">Teach me</button></div>
-  <div class="pill" id="status"><span class="dot"></span><span id="stext">Idle</span></div>
-</header>
-<div class="stats">
-  <div class="stat"><b id="n-steps">0</b>steps</div><div class="stat"><b id="n-tools">0</b>tool calls</div>
-  <div class="stat"><b id="n-sub">0</b>sub-agent steps</div><div class="stat"><b id="n-files">0</b>files written</div><div class="stat"><b id="n-time">0s</b>elapsed</div>
+
+<!-- ================= LANDING ================= -->
+<div class="view on" id="landing">
+  <div class="nav"><div class="logo"><span class="gt">◆</span> RL Tutor</div>
+    <div><a href="#how">How it works</a><a href="#pillars">Four pillars</a><a href="https://github.com/langchain-ai/deepagents" target="_blank">Deep Agents ↗</a></div></div>
+  <section class="hero">
+    <span class="tag"><i></i><span id="l-model">connecting…</span></span>
+    <h1>Watch a <span class="gt">deep agent</span><br>think, plan and teach.</h1>
+    <p>Ask for any reinforcement-learning topic. A LangChain deep agent plans the lesson, delegates the math and the simulation to sub-agents, saves its work as files — and you see every step live.</p>
+    <button class="cta" onclick="go()">Launch the tutor <span>→</span></button><button class="ghost" onclick="go('the Bellman equation and value iteration',true)">Quick demo</button>
+    <div class="topics" id="topics"></div>
+  </section>
+  <section class="section" id="pillars"><h2>The four pillars of a deep agent</h2><p class="sub">Everything you'll see in the trace maps to one of these.</p>
+    <div class="grid4">
+      <div class="feat" style="--c:var(--ind)"><div class="ic">📋</div><h3>Planning</h3><p>A to-do list the agent writes and ticks off as it works.</p></div>
+      <div class="feat" style="--c:var(--amber)"><div class="ic">🗂️</div><h3>File system</h3><p>Scratch memory: it saves derivations and results to files.</p></div>
+      <div class="feat" style="--c:var(--vio)"><div class="ic">🤖</div><h3>Sub-agents</h3><p>Specialists with their own context for math and simulation.</p></div>
+      <div class="feat" style="--c:var(--teal)"><div class="ic">📜</div><h3>System prompt</h3><p>Detailed instructions that tie the whole workflow together.</p></div>
+    </div></section>
+  <section class="section" id="how"><h2>How one run flows</h2><p class="sub">From your question to a finished lesson.</p>
+    <div class="flow">
+      <div class="node" style="--c:var(--fg)"><b>🧑 You</b><small>pick a topic</small></div><span class="arrow">→</span>
+      <div class="node" style="--c:var(--ind)"><b>📋 Plan</b><small>write_todos</small></div><span class="arrow">→</span>
+      <div class="node" style="--c:var(--vio)"><b>🤖 Derive</b><small>derivation-agent</small></div><span class="arrow">→</span>
+      <div class="node" style="--c:var(--vio)"><b>🧪 Simulate</b><small>simulation-agent + numpy</small></div><span class="arrow">→</span>
+      <div class="node" style="--c:var(--amber)"><b>🗂️ Save</b><small>lesson.md</small></div></div></section>
+  <div class="preview"><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="/docs/ui-screenshot.jpg" alt="UI preview" onerror="this.parentNode.parentNode.style.display='none'"></div></div>
+  <footer>Built with LangChain Deep Agents · a learning project</footer>
 </div>
-<main>
-  <div id="left">
-    <div class="toolbar"><label><input type="checkbox" id="f-sub" checked style="flex:none;width:auto"> Sub-agent steps</label>
-      <label><input type="checkbox" id="f-auto" checked style="flex:none;width:auto"> Auto-scroll</label></div>
-    <div id="trace"><div class="empty" id="empty"><h2>Watch a deep agent think</h2>
-      <p>Each step the agent takes shows up here: its reasoning, the plan it writes, the sub-agents it delegates to, the tools it calls and the files it saves.</p>
-      <div class="chips" id="chips"></div></div></div>
+
+<!-- ================= APP ================= -->
+<div class="view" id="app">
+  <header>
+    <div class="brand" onclick="show_('landing')"><span class="gt">◆</span> RL Tutor</div><span class="model" id="a-model"></span>
+    <div class="search"><input type="text" id="topic" value="the Bellman equation and value iteration" placeholder="What should the tutor teach?"><button class="btn" id="go" onclick="run()">Teach me</button><button class="btn stop" id="stop" onclick="stop_()">Stop</button></div>
+    <div class="pill" id="status"><span class="dot"></span><span id="stext">Idle</span></div>
+  </header>
+  <div class="stats">
+    <div class="stat"><b id="n-steps">0</b>steps</div><div class="stat"><b id="n-tools">0</b>tool calls</div>
+    <div class="stat"><b id="n-sub">0</b>sub-agent steps</div><div class="stat"><b id="n-files">0</b>files written</div><div class="stat"><b id="n-time">0s</b>elapsed</div>
   </div>
-  <aside>
-    <div class="panel"><h3><span>Plan</span><span id="plan-count"></span></h3><div class="bar"><i id="plan-bar"></i></div><div id="todos" class="muted">No plan yet</div></div>
-    <div class="panel"><h3><span>Files</span></h3><div id="files" class="muted">No files yet</div></div>
-    <div class="panel" id="viewer"><h3><span id="vname">Viewer</span></h3><div class="md muted" id="vbody">Click a file to read it. The finished lesson opens automatically.</div></div>
-  </aside>
-</main>
+  <div class="activity" id="activity"><div class="spinner"></div><span id="atext">Pick a topic and press “Teach me”.</span></div>
+  <main>
+    <div id="left">
+      <div class="toolbar"><label><input type="checkbox" id="f-sub" checked> Sub-agent steps</label><label><input type="checkbox" id="f-auto" checked> Auto-scroll</label></div>
+      <div id="trace"><div class="empty" id="empty"><h2>Nothing running yet</h2><span>Every reasoning step, tool call and file write will appear here.</span></div></div>
+    </div>
+    <aside>
+      <div class="panel"><h3><span>Plan</span><span id="plan-count"></span></h3><div class="bar"><i id="plan-bar"></i></div><div id="todos" class="muted">No plan yet</div></div>
+      <div class="panel"><h3><span>Files</span></h3><div id="files" class="muted">No files yet</div></div>
+      <div class="panel" id="viewer"><h3><span id="vname">Viewer</span><span><button class="mini" id="copy" style="display:none" onclick="copyFile()">Copy</button> <button class="mini" id="dl" style="display:none" onclick="dlFile()">Download</button></span></h3>
+        <div class="md muted" id="vbody">Click a file to read it. The finished lesson opens automatically.</div></div>
+    </aside>
+  </main>
+</div>
+
 <script>
-const $=id=>document.getElementById(id); let es,files={},calls={},t0=0,timer,cnt={};
+const $=id=>document.getElementById(id); let es,files={},calls={},t0=0,timer,cnt={},cur=null,info={model:'',mode:''};
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-['Bellman equation and value iteration','policy gradient theorem','Q-learning vs SARSA','PPO clipped objective'].forEach(t=>{
-  const c=document.createElement('div');c.className='chip';c.textContent=t;c.onclick=()=>{$('topic').value=t;run()};$('chips').appendChild(c)});
+const TOPICS=['Bellman equation and value iteration','Policy gradient theorem','Q-learning vs SARSA','PPO clipped objective','Exploration vs exploitation'];
+TOPICS.forEach(t=>{const c=document.createElement('button');c.className='chip';c.textContent=t;c.onclick=()=>go(t,true);$('topics').appendChild(c)});
+fetch('/info').then(r=>r.json()).then(i=>{info=i;$('l-model').textContent=(i.mode==='demo'?'Demo mode · ':'Live · ')+i.model;$('a-model').textContent=i.model}).catch(()=>$('l-model').textContent='server offline');
+function show_(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));location.hash=v==='app'?'#app':''}
+function go(topic,start){show_('app');if(topic)$('topic').value=topic;if(start)run()}
+if(location.hash==='#app')show_('app');
+
+/* markdown + KaTeX */
 function md(src){
-  let h=esc(src).replace(/\$\$([\s\S]+?)\$\$/g,(_,m)=>`<span class="math">${m.trim()}</span>`)
-   .replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>')
+  const maths=[];const keep=(tex,disp)=>{maths.push([tex,disp]);return `\u0000${maths.length-1}\u0000`};
+  let t=String(src).replace(/\$\$([\s\S]+?)\$\$/g,(_,m)=>keep(m.trim(),1)).replace(/\$([^$\n]+?)\$/g,(_,m)=>keep(m.trim(),0));
+  let h=esc(t).replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>')
    .replace(/^---+$/gm,'<hr>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>')
    .replace(/^(?:- |\* )(.*)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,m=>`<ul>${m}</ul>`);
-  return h.split(/\n{2,}/).map(p=>/^<(h\d|ul|hr|span)/.test(p.trim())?p:`<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+  h=h.split(/\n{2,}/).map(p=>/^<(h\d|ul|hr)/.test(p.trim())||/^\u0000\d+\u0000$/.test(p.trim())?p:`<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+  return h.replace(/\u0000(\d+)\u0000/g,(_,i)=>{const[tex,d]=maths[i];return `<span class="${d?'math':''} kx" data-d="${d}" data-tex="${encodeURIComponent(tex)}">${esc(tex)}</span>`});
 }
+function typeset(root){root.querySelectorAll('.kx').forEach(n=>{if(window.katex){try{katex.render(decodeURIComponent(n.dataset.tex),n,{displayMode:n.dataset.d==='1',throwOnError:false})}catch(e){}}})}
+window.addEventListener('load',()=>setTimeout(()=>typeset($('vbody')),800));
+
 function bump(k){cnt[k]=(cnt[k]||0)+1;$('n-'+k).textContent=cnt[k]}
-function setStatus(cls,t){$('status').className='pill '+cls;$('stext').textContent=t}
-function card({cls='',color='var(--blue)',badge,title,body,pre,who,clip}){
-  if(who==='sub-agent'){cls+=' sub';color='var(--purple)';bump('sub')} bump('steps');
+function setStatus(c,t){$('status').className='pill '+c;$('stext').textContent=t}
+function activity(t,run){$('activity').className='activity'+(run?' run':'');$('atext').textContent=t}
+function card({cls='',color='var(--ind)',badge,title,body,pre,who,clip}){
+  if(who==='sub-agent'){cls+=' sub';color='var(--vio)';bump('sub')} bump('steps');
   const d=document.createElement('div');d.className='card '+cls;d.style.setProperty('--c',color);
   if(who==='sub-agent'&&!$('f-sub').checked)d.style.display='none';
   d.innerHTML=`<div class="head"><span class="badge">${esc(badge)}</span>${who==='sub-agent'?'<span>sub-agent</span>':''}<span class="time">${((Date.now()-t0)/1000).toFixed(1)}s</span></div>`
    +(title?`<div class="title">${esc(title)}</div>`:'')+(body?`<div class="body${clip?' clip':''}">${esc(body)}</div>${clip?'<span class="more">Show more</span>':''}`:'')
    +(pre?`<pre>${esc(pre)}</pre>`:'')+'<div class="slot"></div>';
-  const m=d.querySelector('.more'); if(m)m.onclick=()=>{const b=d.querySelector('.body');b.classList.toggle('clip');m.textContent=b.classList.contains('clip')?'Show more':'Show less'};
-  d.dataset.sub=who==='sub-agent'?1:0; $('trace').appendChild(d);
-  if($('f-auto').checked)$('trace').scrollTop=$('trace').scrollHeight; return d;
+  const m=d.querySelector('.more');if(m)m.onclick=()=>{const b=d.querySelector('.body');b.classList.toggle('clip');m.textContent=b.classList.contains('clip')?'Show more':'Show less'};
+  d.dataset.sub=who==='sub-agent'?1:0;$('trace').appendChild(d);
+  if($('f-auto').checked)$('trace').scrollTop=$('trace').scrollHeight;return d;
 }
 $('f-sub').onchange=()=>document.querySelectorAll('.card[data-sub="1"]').forEach(c=>c.style.display=$('f-sub').checked?'':'none');
+$('topic').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('go').disabled)run()});
+
 function run(){
-  if(es)es.close(); $('trace').querySelectorAll('.card').forEach(n=>n.remove()); $('empty').style.display='none';
-  files={};calls={};cnt={};['steps','tools','sub','files'].forEach(k=>$('n-'+k).textContent=0);
+  if(es)es.close();document.querySelectorAll('#trace .card').forEach(n=>n.remove());$('empty').style.display='none';
+  files={};calls={};cnt={};cur=null;['steps','tools','sub','files'].forEach(k=>$('n-'+k).textContent=0);
   $('files').innerHTML='<span class="muted">No files yet</span>';$('todos').innerHTML='<span class="muted">No plan yet</span>';$('plan-bar').style.width=0;$('plan-count').textContent='';
-  $('vname').textContent='Viewer';$('vbody').innerHTML='<span class="muted">Waiting for the agent…</span>';
+  $('vname').textContent='Viewer';$('vbody').className='md muted';$('vbody').textContent='Waiting for the agent…';$('copy').style.display=$('dl').style.display='none';
   t0=Date.now();clearInterval(timer);timer=setInterval(()=>$('n-time').textContent=Math.round((Date.now()-t0)/1000)+'s',500);
-  $('go').disabled=true;setStatus('run','Agent working…');
+  $('go').disabled=true;$('stop').classList.add('on');setStatus('run','Working');activity('Agent is reading your request and planning…',true);
   es=new EventSource('/run?topic='+encodeURIComponent($('topic').value));
   es.onmessage=e=>{const ev=JSON.parse(e.data);
     if(ev.kind==='done'){finish('done','Finished');return}
-    if(ev.kind==='error'){card({badge:'ERROR',color:'var(--red)',pre:ev.text});finish('err','Error');return}
-    if(ev.kind==='thinking')card({badge:'THINKING',color:'var(--mut)',body:ev.text,who:ev.who,clip:ev.text.length>300});
-    else if(ev.kind==='say')card({badge:'REASONING',body:ev.text,who:ev.who,clip:ev.text.length>300});
-    else if(ev.kind==='tool_call')toolCall(ev);
-    else if(ev.kind==='tool_result')toolResult(ev);
+    if(ev.kind==='error'){card({badge:'ERROR',color:'var(--rose)',pre:ev.text});finish('err','Error');return}
+    if(ev.kind==='thinking'){card({badge:'THINKING',color:'var(--mut)',body:ev.text,who:ev.who,clip:ev.text.length>300});activity('Thinking…',true)}
+    else if(ev.kind==='say'){card({badge:'REASONING',body:ev.text,who:ev.who,clip:ev.text.length>300});activity(ev.who==='sub-agent'?'Sub-agent is reasoning…':'Main agent is reasoning…',true)}
+    else if(ev.kind==='tool_call')toolCall(ev);else if(ev.kind==='tool_result')toolResult(ev);
   };
-  es.onerror=()=>{if(es.readyState===2||$('go').disabled)finish('err','Connection closed')};
+  es.onerror=()=>{if($('go').disabled)finish('err','Connection lost')};
 }
-function finish(cls,t){if(es)es.close();clearInterval(timer);$('go').disabled=false;setStatus(cls,t);
-  if(cls==='done'){const f=Object.keys(files).find(k=>/lesson\.md$/.test(k));if(f)show(f)}}
+function stop_(){if(es)es.close();finish('err','Stopped')}
+function finish(cls,t){if(es)es.close();clearInterval(timer);$('go').disabled=false;$('stop').classList.remove('on');setStatus(cls,t);
+  activity(cls==='done'?`Done in ${$('n-time').textContent} · ${cnt.tools||0} tool calls, ${cnt.files||0} files.`:t,false);
+  if(cls==='done'){const f=Object.keys(files).find(k=>/lesson\.md$/.test(k));if(f)showFile(f)}}
 function toolCall(ev){
   const a=ev.args||{};bump('tools');let c;
   if(ev.name==='write_todos'){
     const ts=(a.todos||[]).map(x=>typeof x==='string'?{content:x,status:'pending'}:{content:x.content||x.task||x.title||x.description||JSON.stringify(x),status:x.status||'pending'}),dn=ts.filter(t=>t.status==='completed').length;
     $('todos').innerHTML=ts.map(t=>`<div class="todo ${t.status}"><span>${t.status==='completed'?'✓':t.status==='in_progress'?'▶':'○'}</span><span>${esc(t.content)}</span></div>`).join('');
     $('plan-bar').style.width=(ts.length?dn/ts.length*100:0)+'%';$('plan-count').textContent=dn+'/'+ts.length;
-    c=card({badge:'PLAN',color:'var(--blue)',title:'Updated the to-do list',pre:ts.map(t=>`${t.status==='completed'?'[x]':t.status==='in_progress'?'[>]':'[ ]'} ${t.content}`).join('\n'),who:ev.who});
+    c=card({badge:'PLAN',color:'var(--ind)',title:'Updated the to-do list',pre:ts.map(t=>`${t.status==='completed'?'[x]':t.status==='in_progress'?'[>]':'[ ]'} ${t.content}`).join('\n'),who:ev.who});activity('Updating the plan…',true);
   }else if(ev.name==='task'){
-    c=card({badge:'DELEGATE',color:'var(--purple)',title:'→ '+(a.subagent_type||'sub-agent'),body:a.description,who:ev.who,clip:(a.description||'').length>300});
+    c=card({badge:'DELEGATE',color:'var(--vio)',title:'→ '+(a.subagent_type||'sub-agent'),body:a.description,who:ev.who,clip:(a.description||'').length>300});activity('Delegated to '+(a.subagent_type||'a sub-agent')+'…',true);
   }else if(ev.name==='write_file'||ev.name==='edit_file'){
-    const p=a.file_path||a.path;if(a.content!==undefined){files[p]=a.content;bump('files');renderFiles()}
-    c=card({badge:'FILE',color:'var(--amber)',title:(ev.name==='write_file'?'Wrote ':'Edited ')+p,pre:(a.content||'').slice(0,500)+((a.content||'').length>500?'\n…':''),who:ev.who});
+    const p=a.file_path||a.path;if(a.content!==undefined){if(!files[p])bump('files');files[p]=a.content;renderFiles()}
+    c=card({badge:'FILE',color:'var(--amber)',title:(ev.name==='write_file'?'Wrote ':'Edited ')+p,pre:(a.content||'').slice(0,500)+((a.content||'').length>500?'\n…':''),who:ev.who});activity('Saving '+p+'…',true);
   }else if(ev.name==='read_file'||ev.name==='ls'){
-    c=card({badge:'READ',color:'var(--amber)',title:ev.name+' '+(a.file_path||a.path||''),who:ev.who});
+    c=card({badge:'READ',color:'var(--amber)',title:ev.name+' '+(a.file_path||a.path||''),who:ev.who});activity('Reading files…',true);
   }else if(ev.name==='run_python'){
-    c=card({badge:'CODE',color:'var(--amber)',title:'run_python',pre:String(a.code||''),who:ev.who});
-  }else c=card({badge:'TOOL',color:'var(--amber)',title:ev.name,pre:JSON.stringify(a,null,2).slice(0,1500),who:ev.who});
-  c.querySelector('.slot').innerHTML='<div class="spin">⏳ running…</div>'; if(ev.id)calls[ev.id]=c;
+    c=card({badge:'CODE',color:'var(--amber)',title:'run_python',pre:String(a.code||''),who:ev.who});activity('Running a numpy simulation…',true);
+  }else{c=card({badge:'TOOL',color:'var(--amber)',title:ev.name,pre:JSON.stringify(a,null,2).slice(0,1500),who:ev.who});activity('Calling '+ev.name+'…',true)}
+  c.querySelector('.slot').innerHTML='<div class="spin">⏳ running…</div>';if(ev.id)calls[ev.id]=c;
 }
 function toolResult(ev){
-  const c=ev.id&&calls[ev.id];const txt=ev.text||'';
-  if(c){c.querySelector('.slot').innerHTML=`<div class="result"><div class="head"><span class="badge" style="${/^(ERROR|Error)/.test(txt)?'--c:var(--red)':''}">${/^(ERROR|Error)/.test(txt)?'ERROR':'RESULT'}</span></div><pre>${esc(txt.slice(0,900))}${txt.length>900?'\n…':''}</pre></div>`;}
-  else card({badge:'RESULT',color:'var(--green)',title:ev.name,pre:txt.slice(0,900),who:ev.who});
+  const c=ev.id&&calls[ev.id];const txt=ev.text||'';const bad=/^(ERROR|Error)/.test(txt);
+  const html=`<div class="result"><div class="head"><span class="badge" style="--c:${bad?'var(--rose)':'var(--teal)'}">${bad?'ERROR':'RESULT'}</span></div><pre>${esc(txt.slice(0,900))}${txt.length>900?'\n…':''}</pre></div>`;
+  if(c)c.querySelector('.slot').innerHTML=html;else card({badge:'RESULT',color:'var(--teal)',title:ev.name,pre:txt.slice(0,900),who:ev.who});
+  activity('Got a result, deciding the next move…',true);
 }
 function renderFiles(){$('files').innerHTML=Object.keys(files).map(f=>`<div class="file" data-f="${esc(f)}"><span>📄 ${esc(f)}</span><small>${Math.ceil(files[f].length/100)/10}k</small></div>`).join('');
-  document.querySelectorAll('.file').forEach(n=>n.onclick=()=>show(n.dataset.f))}
-function show(f){$('vname').textContent=f;$('vbody').className='md';$('vbody').innerHTML=md(files[f]||'');
+  document.querySelectorAll('.file').forEach(n=>n.onclick=()=>showFile(n.dataset.f))}
+function showFile(f){cur=f;$('vname').textContent=f;$('vbody').className='md';$('vbody').innerHTML=md(files[f]||'');typeset($('vbody'));$('copy').style.display=$('dl').style.display='';
   document.querySelectorAll('.file').forEach(n=>n.classList.toggle('on',n.dataset.f===f))}
+function copyFile(){navigator.clipboard.writeText(files[cur]||'');$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy',1200)}
+function dlFile(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([files[cur]||''],{type:'text/markdown'}));a.download=cur.split('/').pop();a.click()}
 </script></body></html>

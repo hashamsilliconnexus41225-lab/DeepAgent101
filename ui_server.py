@@ -103,6 +103,22 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+        elif u.path.startswith("/docs/"):
+            p = (HERE / "docs" / u.path[len("/docs/"):]).resolve()
+            ok = str(p).startswith(str((HERE / "docs").resolve())) and p.is_file()
+            body = p.read_bytes() if ok else b""
+            self.send_response(200 if ok else 404)
+            self.send_header("Content-Type", "image/jpeg" if p.suffix == ".jpg" else "application/octet-stream")
+            self.end_headers()
+            self.wfile.write(body)
+        elif u.path == "/info":
+            import os
+            body = json.dumps({"mode": "demo" if DEMO else "live",
+                               "model": "scripted demo" if DEMO else os.environ.get("TUTOR_MODEL", "anthropic:claude-sonnet-4-5")}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
         elif u.path == "/run":
             topic = parse_qs(u.query).get("topic", ["the Bellman equation"])[0]
             self.send_response(200)
